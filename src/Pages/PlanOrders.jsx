@@ -7,9 +7,11 @@ import PlanOrderDetail from './PlanOrderDetail';
 import { formatDate } from '../utils/dateUtils';
 import { getHeaderBackgroundColor, getGradientBackground, getShadowColor } from '../config/statusColors';
 import axios from "axios";
+import { useLIFF } from '../hooks/useLIFF';
 
 const PlanOrders = () => {
   const navigate = useNavigate();
+  const { userProfile } = useLIFF();
   const [orders, setOrders] = useState([]);
   const [filteredOrders, setFilteredOrders] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -137,6 +139,7 @@ const PlanOrders = () => {
   const fetchData = async () => {
     setLoading(true);
     try {
+      // โปรไฟล์ถูกตรวจและเก็บลง localStorage แล้วโดย ProtectedRoute
       const data = await onGetOrders();
 
       if (data && Array.isArray(data)) {
@@ -157,9 +160,11 @@ const PlanOrders = () => {
     }
   };
 
+  // รอจนล็อกอินและได้ userId ก่อนค่อยโหลดข้อมูล
+  if (!userProfile?.userId) return;
   fetchData();
 
-  }, []);
+  }, [userProfile?.userId]);
 
   // Filter function
   useEffect(() => {

@@ -50,11 +50,13 @@ export const useLIFF = () => {
   }, []);
 
   const login = async () => {
+    let redirecting = false;
     try {
       setIsLoading(true);
       setError(null);
       
       const profile = await LIFFService.login();
+      if (!profile) { redirecting = true; return; } // redirecting to LINE login
       setIsLoggedIn(true);
       setUserProfile(profile);
       
@@ -67,7 +69,7 @@ export const useLIFF = () => {
       console.error('❌ Login error:', error);
       setError(error.message);
     } finally {
-      setIsLoading(false);
+      if (!redirecting) setIsLoading(false);
     }
   };
 

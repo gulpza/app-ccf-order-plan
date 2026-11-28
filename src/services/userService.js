@@ -20,8 +20,6 @@ class UserService {
       }
 
       const data = await response.json();
-       console.log('👤 User check response:', data.length);
-      console.log('👤 User check response:', data);
       
       return {
         status: data.length > 0 ? true : false,
@@ -37,7 +35,6 @@ class UserService {
   // Register new user
   async registerUser(userData) {
     try {
-      console.log('📝 Registering new user:', userData);
       
       const params = new URLSearchParams({
         action: 'register-user',
@@ -57,7 +54,6 @@ class UserService {
 
       const data = await response.json();
       
-      console.log('✅ User registration response:', data);
       
       return {
         success: data.success || false,
@@ -73,7 +69,6 @@ class UserService {
   // Get user profile by LINE User ID
   async getUserProfile(lineUserId) {
     try {
-      console.log('👤 Getting user profile for:', lineUserId);
       
       const params = new URLSearchParams({
         action: 'get-user',
@@ -88,7 +83,6 @@ class UserService {
 
       const data = await response.json();
       
-      console.log('📋 User profile response:', data);
       
       return {
         user: data.user || null,
@@ -103,7 +97,6 @@ class UserService {
   // Update user profile
   async updateUserProfile(userData) {
     try {
-      console.log('🔄 Updating user profile:', userData);
       
       const params = new URLSearchParams({
         action: 'update-user',
@@ -123,7 +116,6 @@ class UserService {
 
       const data = await response.json();
       
-      console.log('✅ User profile update response:', data);
       
       return {
         success: data.success || false,

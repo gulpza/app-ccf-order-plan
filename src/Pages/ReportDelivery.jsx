@@ -17,7 +17,7 @@ function ReportDelivery() {
   const [endDate, setEndDate] = useState(formatDateForInput(getEndOfMonth())); // End date for API calls
   const [loading, setLoading] = useState(false); // State variable for loading indicator
   const apiFarmUrl = import.meta.env.VITE_SHEET_FARM_API_KEY;
-  const apiProductionUrl = import.meta.env.VITE_SHEET_PRODUCTION_API_KEY;
+  const apiProductionUrl = import.meta.env.VITE_SHEET_PRODUCTION_VOLUME_API_KEY;
   const onGetReport = async () => { 
     try {
       // let farmCode = "2";
@@ -31,7 +31,7 @@ function ReportDelivery() {
           farmCode = profileData.FarmCode || null;
           userStatus = profileData.Status || null;
         } catch (error) {
-           console.log({error})
+           console.error("Error parsing profile:", error)
            return null;
         }
       }

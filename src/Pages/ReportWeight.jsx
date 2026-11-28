@@ -21,7 +21,10 @@ function ReportWeight() {
   const [startDate, setStartDate] = useState(formatDateForInput(getStartOfMonth())); // Start date for API calls
   const [endDate, setEndDate] = useState(formatDateForInput(getEndOfMonth())); // End date for API calls
   const [loading, setLoading] = useState(false); // State variable for loading indicator
+  const [loseError, setLoseError] = useState(false); // โหลดข้อมูลของเสียไม่สำเร็จ
+  const [loseData, setLoseData] = useState([]); // ข้อมูลจาก action "lose"
   const apiUrl = import.meta.env.VITE_SHEET_FARM_API_KEY;
+  const apiProductionUrl = import.meta.env.VITE_SHEET_PRODUCTION_VOLUME_API_KEY;
 
   const onGetReport = async () => { 
     try {
@@ -37,7 +40,7 @@ function ReportWeight() {
           farmCode = profileData.FarmCode || null;
           userStatus = profileData.Status || null;
         } catch (error) {
-          console.log({error})
+          console.error("Error parsing profile:", error)
            return null;
         }
       }
@@ -65,6 +68,25 @@ function ReportWeight() {
     }
   };
 
+  const onGetLose = async () => {
+    try {
+      const gregorianStartDate = convertBuddhistToGregorian(startDate);
+      const gregorianEndDate = convertBuddhistToGregorian(endDate);
+      const response = await axios.get(apiProductionUrl, {
+        params: {
+          action: "lose",
+          startDate: gregorianStartDate,
+          endDate: gregorianEndDate,
+        },
+        timeout: 30000,
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching lose data:", error);
+      return null; // null = โหลดไม่สำเร็จ (ต่างจาก [] = ไม่มีข้อมูล)
+    }
+  };
+
   // Fetch employee data when the component mounts
   useEffect(() => {
     // Set sample data on component mount
@@ -75,15 +97,23 @@ function ReportWeight() {
   const handleFilter = async () => {
     setLoading(true);
     try {
-      let result = await onGetReport();
-      
+      const [reportResult, loseResult] = await Promise.all([onGetReport(), onGetLose()]);
+      let result = reportResult;
+      // กรองเฉพาะรายการที่ "สาเหตุ" เป็น "เคลมไร่"
+      setLoseError(loseResult === null);
+      const claimFarmData = Array.isArray(loseResult)
+        ? loseResult.filter(item => String(item["สาเหตุ"] ?? '').trim() === 'เคลมไร่')
+        : [];
+      setLoseData(claimFarmData);
+
       if (result && result.length > 0) {
         result = result.map(item => ({
+          genId: item['GenId'],
           deliveryDate: item['วันที่สั่ง'],
           vegetableType: item["ประเภทผัก"] || '',
           plannedQuantity: parseFloat(item["แผน"]) || 0,
           farmQuantity: item["ยอดชั่งหน้าสวน"] ? parseFloat(item["ยอดชั่งหน้าสวน"]) : null,
-          actualQuantity: item["ส่งจริง"] ? parseFloat(item["ส่งจริง"]) : null
+          actualQuantity: Number.isFinite(parseFloat(item["ส่งจริง"])) ? parseFloat(item["ส่งจริง"]) : null
         }));
 
         // Sort โดยแปลง string date เป็น Date object ชั่วคราว
@@ -96,6 +126,17 @@ function ReportWeight() {
       setLoading(false);
     }
   };
+
+  // ปัดทศนิยม 2 ตำแหน่ง และตัด 0 ท้ายทิ้ง
+  const formatQty = (n) => String(parseFloat(n.toFixed(2)));
+
+  // รวมยอดเคลมไร่ ตาม MapCode ของ lose (MapCode ซ้ำ → รวมจำนวน) แล้วจับคู่กับ GenId ของรายงาน
+  const claimTotals = loseData.reduce((acc, item) => {
+    const mapCode = item["MapCode"];
+    if (!mapCode) return acc;
+    acc[mapCode] = (acc[mapCode] || 0) + (parseFloat(item["จำนวน"]) || 0);
+    return acc;
+  }, {});
 
   // Function to handle form reset
   const handleReset = () => {
@@ -210,11 +251,13 @@ function ReportWeight() {
             <table className="table table-hover mb-0">
               <thead style={{ backgroundColor: '#e4f4e2' }}>
                 <tr>
-                  <th scope="col" style={{ width: '28%', whiteSpace: 'nowrap' }}>วันที่ส่ง</th>
-                  <th scope="col" style={{ width: '30%', whiteSpace: 'nowrap' }}>ผัก</th>
-                  <th scope="col" className="text-end" style={{ width: '14%', whiteSpace: 'nowrap' }}>แผน</th>
-                  <th scope="col" className="text-end" style={{ width: '14%', whiteSpace: 'nowrap' }}>หน้าสวน</th>
-                  <th scope="col" className="text-end" style={{ width: '14%', whiteSpace: 'nowrap' }}>ส่งจริง</th>
+                  <th scope="col" style={{ width: '20%', whiteSpace: 'nowrap' }}>วันที่ส่ง</th>
+                  <th scope="col" style={{ width: '20%', whiteSpace: 'nowrap' }}>ผัก</th>
+                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>แผน</th>
+                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>หน้าสวน</th>
+                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>ส่งจริง</th>
+                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>ของเสีย{loseError && <i className="fas fa-exclamation-triangle text-warning ms-1" title="โหลดข้อมูลของเสียไม่สำเร็จ"></i>}</th>
+                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>คงเหลือ</th>
                 </tr>
               </thead>
               <tbody>
@@ -234,13 +277,23 @@ function ReportWeight() {
                         {item.farmQuantity || '-'}
                       </td>
                       <td className="text-end fw-bold text-success" style={{ whiteSpace: 'nowrap' }}>
-                        {item.actualQuantity || '-'}
+                        {item.actualQuantity == null ? '-' : item.actualQuantity}
+                      </td>
+                      {/* ของเสีย = ยอดเคลมไร่ (action "lose") */}
+                      <td className="text-end fw-bold text-danger" style={{ whiteSpace: 'nowrap' }}>
+                        {claimTotals[item.genId] ? formatQty(claimTotals[item.genId]) : '-'}
+                      </td>
+                      {/* คงเหลือ = ส่งจริง - ของเสีย */}
+                      <td className="text-end fw-bold text-secondary" style={{ whiteSpace: 'nowrap' }}>
+                        {item.actualQuantity == null
+                          ? '-'
+                          : formatQty(item.actualQuantity - (claimTotals[item.genId] || 0))}
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" className="text-center py-4">
+                    <td colSpan="7" className="text-center py-4">
                       <div className="text-muted">
                         <i className="fas fa-info-circle fa-2x mb-2 d-block"></i>
                         ไม่พบข้อมูลในช่วงวันที่ที่เลือก

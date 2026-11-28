@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import React, { useEffect } from 'react';
 import './App.css';
 import Reports from './Pages/Reports';
@@ -12,86 +12,66 @@ import useUser from './hooks/useUser';
 import ReportWeight from './Pages/ReportWeight';
 import ReportDelivery from './Pages/ReportDelivery'; 
 
+// Keep query/hash when redirecting so LIFF can read the login callback params (code, state, liff.state)
+const RootRedirect = () => {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: '/plan/orders', search, hash }} replace />;
+};
+
 const ProtectedRoute = ({ children }) => {
   const { userProfile } = useLIFF();
   const { getUserProfile } = useUser();
-  const [isCheckingProfile, setIsCheckingProfile] = React.useState(false);
-  const [profileChecked, setProfileChecked] = React.useState(false);
+  const navigate = useNavigate();
+  const [status, setStatus] = React.useState('checking'); // checking | ok | error
 
-  // Check user profile if not exists
+  const userId = userProfile?.userId;
+
+  const checkUserProfile = React.useCallback(async () => {
+    if (!userId) return;
+    setStatus('checking');
+    const res = await getUserProfile(userId); // เก็บ profile ลง localStorage ให้เอง
+    if (res.success && res.data) {
+      localStorage.setItem('userId', userId);
+      setStatus('ok');
+    } else if (res.error) {
+      // network/timeout/server error: อย่าส่งไปสมัครใหม่
+      setStatus('error');
+    } else {
+      // ไม่พบผู้ใช้จริง ๆ
+      navigate('/register', { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
   React.useEffect(() => {
-    const checkUserProfile = async () => {
-      // Wait for userProfile to be loaded
-      if (!userProfile?.userId) {
-        return;
-      }
-
-      // ✅ Always fetch fresh profile data on page load
-      setIsCheckingProfile(true);
-      const userId = userProfile.userId;
-   
-      try {
-        const res = await getUserProfile(userId);
-        
-        if (res.success && res.data) {
-          // User found - store profile
-          localStorage.setItem('profile', JSON.stringify(res.data));
-          localStorage.setItem('userId', userId);
-          setProfileChecked(true);
-        } else {
-          // User not found - redirect to register
-          window.location.href = '/register';
-        }
-      } catch (err) {
-        console.error('❌ Error fetching user profile:', err);
-        // On error, redirect to register
-        window.location.href = '/register';
-      } finally {
-        setIsCheckingProfile(false);
-      }
-    };
-    
     checkUserProfile();
-  }, [userProfile?.userId]); // ✅ Run when userProfile changes
+  }, [checkUserProfile]);
 
-  // Show loading while checking profile
-  if (!profileChecked || isCheckingProfile) {
+  if (status === 'error') {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', backgroundColor: '#f0f8ef' }}>
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
         <div className="text-center">
-          {/* ✅ ใบกระเพรา pulse animation */}
-          <div className="mb-3" style={{ 
-            animation: 'leafPulse 1.5s ease-in-out infinite',
-            display: 'inline-block'
-          }}>
-            <i className="fas fa-leaf" style={{ 
-              fontSize: '5rem', 
-              color: '#2d5a3d'
-            }}></i>
-          </div>
-          <p className="text-muted fw-bold" style={{ color: '#2d5a3d' }}>
-            กำลังตรวจสอบข้อมูล
-          </p>
-          
-          {/* CSS Animation */}
-          <style>{`
-            @keyframes leafPulse {
-              0%, 100% { 
-                transform: scale(1);
-                opacity: 1;
-              }
-              50% { 
-                transform: scale(1.2);
-                opacity: 0.7;
-              }
-            }
-          `}</style>
+          <i className="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+          <p className="text-muted">ไม่สามารถตรวจสอบข้อมูลผู้ใช้ได้ กรุณาลองใหม่</p>
+          <button className="btn btn-primary" onClick={checkUserProfile}>
+            <i className="fas fa-redo me-2"></i>ลองใหม่
+          </button>
         </div>
       </div>
     );
   }
 
-  // Show content only after profile is checked
+  if (status !== 'ok') {
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', backgroundColor: '#f0f8ef' }}>
+        <div className="text-center">
+          <i className="fas fa-leaf fa-3x mb-3" style={{ color: '#2d5a3d' }}></i>
+          <p className="text-muted fw-bold">กำลังตรวจสอบข้อมูล</p>
+        </div>
+      </div>
+    );
+  }
+
   return <>{children}</>;
 };
 
@@ -124,7 +104,7 @@ function App() {
       <LIFFAuthGuard>
       <div className="container mt-10 mb-10">
         <Routes>
-          <Route path="/" element={<Navigate to="/plan/orders" replace />} />
+          <Route path="/" element={<RootRedirect />} />
 
           {/* Protected Routes */}
           <Route

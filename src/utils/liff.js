@@ -8,19 +8,23 @@ class LIFFService {
     this.isInitialized = false;
     this.isInClient = false;
     this.userProfile = null;
+    this.initPromise = null;
   }
 
-  // Initialize LIFF
-  async init() {
+  // Initialize LIFF (idempotent - safe to call from multiple components)
+  init() {
+    if (!this.initPromise) {
+      this.initPromise = this.doInit();
+    }
+    return this.initPromise;
+  }
+
+  async doInit() {
     try {
-      // console.log('🚀 Initializing LIFF...');
       await liff.init({ liffId: LIFF_ID });
       this.isInitialized = true;
       this.isInClient = liff.isInClient();
       
-      // console.log('✅ LIFF initialized successfully');
-      // console.log('📱 Running in LINE client:', this.isInClient);
-      // console.log('🔐 User logged in:', liff.isLoggedIn());
       
       return true;
     } catch (error) {
@@ -47,14 +51,16 @@ class LIFFService {
       }
 
       if (!liff.isLoggedIn()) {
-        await liff.login({
+        // liff.login() redirects to LINE; the page reloads after login,
+        // so there is no profile to fetch yet.
+        liff.login({
           redirectUri: window.location.href
         });
+        return null;
       }
 
       // Get user profile after login
       this.userProfile = await liff.getProfile();
-      console.log('👤 User profile:', this.userProfile);
       
       return this.userProfile;
     } catch (error) {
@@ -289,7 +295,6 @@ class LIFFService {
 
       if (liff.isApiAvailable('shareTargetPicker')) {
         await liff.shareTargetPicker([shareMessage]);
-        console.log('✅ Order shared successfully');
         return true;
       } else {
         console.warn('⚠️ Share target picker not available');
@@ -313,7 +318,6 @@ class LIFFService {
           type: 'text',
           text: text
         }]);
-        console.log('✅ Message sent successfully');
         return true;
       } else {
         console.warn('⚠️ Send messages not available');
