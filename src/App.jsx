@@ -17,7 +17,7 @@ const ReportDelivery = lazy(() => import('./Pages/ReportDelivery'));
 const ReportForeignMatter = lazy(() => import('./Pages/ReportForeignMatter'));
 
 const PageLoading = () => (
-  <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', backgroundColor: '#f0f8ef' }}>
+  <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
     <div className="text-center">
       <LoadingLeaf className="mb-3" />
       <p className="text-muted fw-bold">กำลังโหลด</p>
@@ -76,7 +76,7 @@ const ProtectedRoute = ({ children }) => {
 
   if (status !== 'ok') {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', backgroundColor: '#f0f8ef' }}>
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
         <div className="text-center">
           <LoadingLeaf className="mb-3" />
           <p className="text-muted fw-bold">กำลังตรวจสอบข้อมูล</p>

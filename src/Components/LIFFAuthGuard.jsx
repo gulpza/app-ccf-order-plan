@@ -13,7 +13,7 @@ const LIFFAuthGuard = ({ children }) => {
   // Show loading while LIFF is initializing
   if (!liffReady && !error) {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', backgroundColor: '#f0f8ef' }}>
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
         <div className="text-center">
           <LoadingLeaf className="mb-3" />
           <p className="text-muted small mb-0">กำลังเชื่อมต่อ LINE...</p>
@@ -45,7 +45,7 @@ const LIFFAuthGuard = ({ children }) => {
   // Show login screen if not logged in
   if (!isLoggedIn) {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', backgroundColor: '#f0f8ef' }}>
+      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
         <div className="card shadow-lg border-0" style={{ maxWidth: '400px', borderRadius: '15px' }}>
           <div className="card-body p-4 text-center">
             <div className="mb-4">
