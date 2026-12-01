@@ -1,0 +1,26 @@
+src/Components/BottomNavigation.jsx
+  s_0fcfd37712a44b::t_cd7f624a07b1eb 24
+CLAUDE.md
+  s_0fcfd37712a44b::t_43586e8cb7e18e 30-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c110f924a41898dc5a80708fbd016592e9f1b427",
+  "prompts": {},
+  "humans": {
+    "h_6ecd1164446f64": {
+      "author": "thanes wanaprasertsak <thanes.wan@axonstech.com>"
+    }
+  },
+  "sessions": {
+    "s_0fcfd37712a44b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b12d6e03-45d3-4904-951a-7847f5b614f0",
+        "model": "unknown"
+      },
+      "human_author": "thanes wanaprasertsak <thanes.wan@axonstech.com>"
+    }
+  }
+}
