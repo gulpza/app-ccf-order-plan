@@ -1,18 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom'; // Import useLocation
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { Modal, Spinner } from 'react-bootstrap';
+import { useState } from 'react';
 import moment from 'moment';
 import { formatDateShort, formatDateForInput, convertBuddhistToGregorian } from '../utils/dateUtils';
 import BottomNavigation from '../Components/BottomNavigation';
+import LoadingLeaf from '../Components/LoadingLeaf';
 import AppHeader from '../Components/AppHeader';
 import axios from "axios";
 
 
 function ReportWeight() {
-  const location = useLocation(); // Get the location object to access the URL query parameters
-  const searchParams = new URLSearchParams(location.search); // Parse query parameters
-
   // Get the start and end of the current month
   const getStartOfMonth = () => moment().startOf('month').toDate(); // ✅ แก้เป็น 'month'
   const getEndOfMonth = () => moment().endOf('month').toDate();     // ✅ แก้เป็น 'month'
@@ -28,12 +23,10 @@ function ReportWeight() {
 
   const onGetReport = async () => { 
     try {
-     
-      // let farmCode = "2";
-      // let userStatus = null;
       let farmCode = null;
       let userStatus = null;
       const profile = localStorage.getItem('profile') || null;
+
       if (profile) {
         try {
           const profileData = JSON.parse(profile);
@@ -55,7 +48,7 @@ function ReportWeight() {
       const response = await axios.get(apiUrl, {
        params: {
         action: "get-farm-weight-report",
-        farmCode: farmCode,
+        farmCode,
         startDate: gregorianStartDate, // ✅ ใช้ string ที่แปลงแล้ว
         endDate: gregorianEndDate,     // ✅ ใช้ string ที่แปลงแล้ว
       },
@@ -70,11 +63,23 @@ function ReportWeight() {
 
   const onGetLose = async () => {
     try {
+      let profileData = null;
+      try {
+        profileData = JSON.parse(localStorage.getItem('profile') || 'null');
+      } catch (e) {
+        console.error("Error parsing profile:", e);
+      }
+      const farmCode = profileData?.FarmCode || null;
+      if (!farmCode || profileData?.Status !== 'active') {
+        return []; // ไม่มีสิทธิ์/ไม่มีฟาร์ม = ไม่มีข้อมูล (ไม่ใช่ error)
+      }
+
       const gregorianStartDate = convertBuddhistToGregorian(startDate);
       const gregorianEndDate = convertBuddhistToGregorian(endDate);
       const response = await axios.get(apiProductionUrl, {
         params: {
           action: "lose",
+          farmCode,
           startDate: gregorianStartDate,
           endDate: gregorianEndDate,
         },
@@ -86,12 +91,6 @@ function ReportWeight() {
       return null; // null = โหลดไม่สำเร็จ (ต่างจาก [] = ไม่มีข้อมูล)
     }
   };
-
-  // Fetch employee data when the component mounts
-  useEffect(() => {
-    // Set sample data on component mount
-    // handleFilter();
-  }, []);
 
   // Function to handle filtering
   const handleFilter = async () => {
@@ -145,51 +144,34 @@ function ReportWeight() {
     setFilteredData([]);
   };
 
-  // Function to determine circle color
-  const getCircleColor = (item) => {
-    return item['ยอดส่งจริง'] !== "" ? 'bg-success' : 'bg-warning';
-  };
+  const hasData = filteredData.length > 0;
 
   return (
-      <div className="container-fluid px-2 px-md-3 pt-0 mt-2">
-        {/* Header Section */}
-        <AppHeader title="รายงานน้ำหนัก"/>
-         {loading && (
-        <div 
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
-          style={{
-            backgroundColor: 'rgba(217, 215, 215, 0.6)',
-            zIndex: 9999,
-            backdropFilter: 'blur(2px)'
-          }}
-        >
-          <div className="text-center bg-white rounded-3 shadow-lg p-4" style={{ minWidth: '200px' }}>
-            <div className="spinner-border text-primary mb-3" role="status" style={{ width: '3rem', height: '3rem' }}>
-              <span className="visually-hidden">กำลังโหลด...</span>
+    <div style={{ paddingBottom: '90px' }}>
+      <div className="container-fluid px-2 px-md-3 pt-0 mt-2" style={{ maxWidth: 720 }}>
+        <AppHeader title="รายงานน้ำหนัก" />
+        {loading && (
+          <div
+            className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+            style={{ backgroundColor: 'rgba(217, 215, 215, 0.6)', zIndex: 9999, backdropFilter: 'blur(2px)' }}
+          >
+            <div className="text-center bg-white rounded-3 shadow-lg p-4" style={{ minWidth: '200px' }}>
+              <LoadingLeaf className="mb-3" size={56} />
+              <div className="text-muted fw-medium">กำลังโหลดข้อมูล...</div>
             </div>
-            <div className="text-muted fw-medium">กำลังโหลดข้อมูล...</div>
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="mb-6">
-        <div className="card border-2 shadow-sm mb-4" style={{
-          borderColor: '#a8d5a3',
-          borderRadius: '12px'
-        }}>
-          <div className="card-header bg-light border-bottom">
-            <h6 className="mb-0 text-dark">
+        {/* ตัวกรอง */}
+        <div className="card border-0 mb-3" style={{ borderRadius: 16, boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}>
+          <div className="card-body p-3">
+            <div className="fw-bold mb-3" style={{ color: '#2d5a3d' }}>
               <i className="fas fa-filter me-2"></i>
               ตัวกรองข้อมูล
-            </h6>
-          </div>
-          <div className="card-body p-3">
-            <div className="row g-3">
-              <div className="col-12 col-md-4">
-                <label htmlFor="startDate" className="form-label fw-bold">
-                  <i className="fas fa-calendar-alt me-1 text-primary"></i>
-                  วันที่เริ่ม:
-                </label>
+            </div>
+            <div className="row g-2">
+              <div className="col-6">
+                <label htmlFor="startDate" className="form-label small text-muted mb-1">วันที่เริ่ม</label>
                 <input
                   type="date"
                   id="startDate"
@@ -198,11 +180,8 @@ function ReportWeight() {
                   onChange={(e) => setStartDate(e.target.value)}
                 />
               </div>
-              <div className="col-12 col-md-4">
-                <label htmlFor="endDate" className="form-label fw-bold">
-                  <i className="fas fa-calendar-check me-1 text-primary"></i>
-                  วันที่สิ้นสุด:
-                </label>
+              <div className="col-6">
+                <label htmlFor="endDate" className="form-label small text-muted mb-1">วันที่สิ้นสุด</label>
                 <input
                   type="date"
                   id="endDate"
@@ -212,103 +191,106 @@ function ReportWeight() {
                   min={startDate}
                 />
               </div>
-              <div className="col-12 col-md-4 d-flex align-items-end">
-                <div className="w-100">
-                  <button
-                    className="btn btn-primary w-100 me-2 mb-2"
-                    onClick={handleFilter}
-                    style={{ backgroundColor: '#2d5a3d', borderColor: '#2d5a3d' }}
-                  >
-                    <i className="fas fa-search me-2"></i>
-                    ค้นหา
-                  </button>
-                  <button 
-                    className="btn btn-outline-secondary w-100" 
-                    onClick={handleReset}
-                  >
-                    <i className="fas fa-redo me-2"></i>
-                    รีเซ็ต
-                  </button>
-                </div>
+              <div className="col-12 d-flex gap-2 mt-3">
+                <button
+                  className="btn flex-grow-1 text-white fw-semibold"
+                  onClick={handleFilter}
+                  style={{ backgroundColor: '#2d5a3d', borderRadius: 10 }}
+                >
+                  <i className="fas fa-search me-2"></i>
+                  ค้นหา
+                </button>
+                <button
+                  className="btn btn-outline-secondary"
+                  onClick={handleReset}
+                  style={{ borderRadius: 10 }}
+                  aria-label="รีเซ็ต"
+                >
+                  <i className="fas fa-redo me-1"></i>
+                  รีเซ็ต
+                </button>
               </div>
             </div>
           </div>
         </div>
-      </div>
-      
-      <div className="card border-2 shadow-sm" style={{
-        borderColor: '#a8d5a3',
-        borderRadius: '12px'
-      }}>
-        <div className="card-header" style={{ backgroundColor: '#f0f8ef' }}>
-          <h6 className="mb-0 fw-bold" style={{ color: '#2d5a3d' }}>
-            <i className="fas fa-table me-2"></i>
-            
-          </h6>
-        </div>
-        <div className="card-body p-0">
-          <div className="table-responsive" style={{ overflowX: 'auto' }}>
-            <table className="table table-hover mb-0">
-              <thead style={{ backgroundColor: '#e4f4e2' }}>
-                <tr>
-                  <th scope="col" style={{ width: '20%', whiteSpace: 'nowrap' }}>วันที่ส่ง</th>
-                  <th scope="col" style={{ width: '20%', whiteSpace: 'nowrap' }}>ผัก</th>
-                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>แผน</th>
-                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>หน้าสวน</th>
-                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>ส่งจริง</th>
-                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>ของเสีย{loseError && <i className="fas fa-exclamation-triangle text-warning ms-1" title="โหลดข้อมูลของเสียไม่สำเร็จ"></i>}</th>
-                  <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>คงเหลือ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredData.length > 0 ? (
-                  filteredData.map((item, index) => (
-                    <tr key={index}>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        {formatDateShort(item.deliveryDate)}
-                      </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>
-                        {item.vegetableType}
-                      </td>
-                      <td className="text-end fw-bold text-primary" style={{ whiteSpace: 'nowrap' }}>
-                        {item.plannedQuantity}
-                      </td>
-                       <td className="text-end fw-bold text-warning" style={{ whiteSpace: 'nowrap' }}>
-                        {item.farmQuantity || '-'}
-                      </td>
-                      <td className="text-end fw-bold text-success" style={{ whiteSpace: 'nowrap' }}>
-                        {item.actualQuantity == null ? '-' : item.actualQuantity}
-                      </td>
-                      {/* ของเสีย = ยอดเคลมไร่ (action "lose") */}
-                      <td className="text-end fw-bold text-danger" style={{ whiteSpace: 'nowrap' }}>
-                        {claimTotals[item.genId] ? formatQty(claimTotals[item.genId]) : '-'}
-                      </td>
-                      {/* คงเหลือ = ส่งจริง - ของเสีย */}
-                      <td className="text-end fw-bold text-secondary" style={{ whiteSpace: 'nowrap' }}>
-                        {item.actualQuantity == null
-                          ? '-'
-                          : formatQty(item.actualQuantity - (claimTotals[item.genId] || 0))}
+
+        {/* รายการ */}
+        <div className="card border-0" style={{ borderRadius: 16, boxShadow: '0 2px 10px rgba(0,0,0,0.06)', overflow: 'hidden' }}>
+          <div className="card-header border-0 d-flex justify-content-between align-items-center" style={{ backgroundColor: '#eef7ec' }}>
+            <h6 className="mb-0 fw-bold" style={{ color: '#2d5a3d' }}>
+              <i className="fas fa-weight-hanging me-2"></i>
+              รายการน้ำหนัก
+            </h6>
+            {hasData && (
+              <span className="badge rounded-pill" style={{ backgroundColor: '#2d5a3d' }}>
+                {filteredData.length} รายการ
+              </span>
+            )}
+          </div>
+          <div className="card-body p-0">
+            <div className="table-responsive" style={{ overflowX: 'auto' }}>
+              <table className="table table-hover align-middle mb-0">
+                <thead style={{ backgroundColor: '#e4f4e2' }}>
+                  <tr>
+                    <th scope="col" style={{ width: '20%', whiteSpace: 'nowrap' }}>วันที่ส่ง</th>
+                    <th scope="col" style={{ width: '20%', whiteSpace: 'nowrap' }}>ผัก</th>
+                    <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>แผน</th>
+                    <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>หน้าสวน</th>
+                    <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>ส่งจริง</th>
+                    <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>ของเสีย{loseError && <i className="fas fa-exclamation-triangle text-warning ms-1" title="โหลดข้อมูลของเสียไม่สำเร็จ"></i>}</th>
+                    <th scope="col" className="text-end" style={{ width: '12%', whiteSpace: 'nowrap' }}>คงเหลือ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hasData ? (
+                    filteredData.map((item, index) => (
+                      <tr key={index}>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {formatDateShort(item.deliveryDate)}
+                        </td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {item.vegetableType}
+                        </td>
+                        <td className="text-end fw-bold text-primary" style={{ whiteSpace: 'nowrap' }}>
+                          {item.plannedQuantity}
+                        </td>
+                        <td className="text-end fw-bold text-warning" style={{ whiteSpace: 'nowrap' }}>
+                          {Number.isFinite(item.farmQuantity) ? item.farmQuantity : '-'}
+                        </td>
+                        <td className="text-end fw-bold text-success" style={{ whiteSpace: 'nowrap' }}>
+                          {item.actualQuantity == null ? '-' : item.actualQuantity}
+                        </td>
+                        {/* ของเสีย = ยอดเคลมไร่ (action "lose") */}
+                        <td className="text-end fw-bold text-danger" style={{ whiteSpace: 'nowrap' }}>
+                          {claimTotals[item.genId] ? formatQty(claimTotals[item.genId]) : '-'}
+                        </td>
+                        {/* คงเหลือ = ส่งจริง - ของเสีย */}
+                        <td className="text-end fw-bold text-secondary" style={{ whiteSpace: 'nowrap' }}>
+                          {item.actualQuantity == null
+                            ? '-'
+                            : formatQty(item.actualQuantity - (claimTotals[item.genId] || 0))}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="7" className="text-center py-4">
+                        <div className="text-muted">
+                          <i className="fas fa-info-circle fa-2x mb-2 d-block"></i>
+                          ไม่พบข้อมูลในช่วงวันที่ที่เลือก
+                        </div>
                       </td>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="7" className="text-center py-4">
-                      <div className="text-muted">
-                        <i className="fas fa-info-circle fa-2x mb-2 d-block"></i>
-                        ไม่พบข้อมูลในช่วงวันที่ที่เลือก
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
 
-      <BottomNavigation activeTab="report-weight" />
+        <BottomNavigation activeTab="report-weight" />
       </div>
+    </div>
   );
 }
 

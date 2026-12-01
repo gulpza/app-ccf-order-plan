@@ -1,4 +1,5 @@
 import { useLIFF } from '../hooks/useLIFF';
+import LoadingLeaf from './LoadingLeaf';
 
 const LIFFAuthGuard = ({ children }) => {
   const { 
@@ -14,7 +15,7 @@ const LIFFAuthGuard = ({ children }) => {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', backgroundColor: '#f0f8ef' }}>
         <div className="text-center">
-          <i className="fas fa-leaf fa-3x mb-3" style={{ color: '#2d5a3d' }}></i>
+          <LoadingLeaf className="mb-3" />
           <p className="text-muted small mb-0">กำลังเชื่อมต่อ LINE...</p>
         </div>
       </div>
@@ -48,7 +49,7 @@ const LIFFAuthGuard = ({ children }) => {
         <div className="card shadow-lg border-0" style={{ maxWidth: '400px', borderRadius: '15px' }}>
           <div className="card-body p-4 text-center">
             <div className="mb-4">
-              <i className="fas fa-leaf fa-3x mb-3" style={{ color: '#2d5a3d' }}></i>
+              <LoadingLeaf className="mb-3" />
               <h4 className="fw-bold" style={{ color: '#2d5a3d' }}>CCF Order Plan</h4>
               <p className="text-muted small">ระบบจัดการแผนการส่งผัก</p>
             </div>

@@ -1,16 +1,29 @@
 import { BrowserRouter as Router, Route, Routes, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import React, { useEffect } from 'react';
+import React, { useEffect, Suspense, lazy } from 'react';
 import './App.css';
-import Reports from './Pages/Reports';
 import PlanOrders from './Pages/PlanOrders';
-import Profile from './Pages/Profile';
-import UserRegistration from './Pages/UserRegistration';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import LIFFAuthGuard from './Components/LIFFAuthGuard';
+import LoadingLeaf from './Components/LoadingLeaf';
 import { useLIFF } from './hooks/useLIFF';
 import useUser from './hooks/useUser';
-import ReportWeight from './Pages/ReportWeight';
-import ReportDelivery from './Pages/ReportDelivery'; 
+
+// PlanOrders เป็นหน้าแรกจึงโหลดทันที ส่วนหน้าอื่นโหลดเมื่อเปิดใช้งาน (lazy-load)
+const Reports = lazy(() => import('./Pages/Reports'));
+const Profile = lazy(() => import('./Pages/Profile'));
+const UserRegistration = lazy(() => import('./Pages/UserRegistration'));
+const ReportWeight = lazy(() => import('./Pages/ReportWeight'));
+const ReportDelivery = lazy(() => import('./Pages/ReportDelivery'));
+const ReportForeignMatter = lazy(() => import('./Pages/ReportForeignMatter'));
+
+const PageLoading = () => (
+  <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', backgroundColor: '#f0f8ef' }}>
+    <div className="text-center">
+      <LoadingLeaf className="mb-3" />
+      <p className="text-muted fw-bold">กำลังโหลด</p>
+    </div>
+  </div>
+);
 
 // Keep query/hash when redirecting so LIFF can read the login callback params (code, state, liff.state)
 const RootRedirect = () => {
@@ -65,7 +78,7 @@ const ProtectedRoute = ({ children }) => {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh', backgroundColor: '#f0f8ef' }}>
         <div className="text-center">
-          <i className="fas fa-leaf fa-3x mb-3" style={{ color: '#2d5a3d' }}></i>
+          <LoadingLeaf className="mb-3" />
           <p className="text-muted fw-bold">กำลังตรวจสอบข้อมูล</p>
         </div>
       </div>
@@ -103,6 +116,7 @@ function App() {
     <Router>
       <LIFFAuthGuard>
       <div className="container mt-10 mb-10">
+        <Suspense fallback={<PageLoading />}>
         <Routes>
           <Route path="/" element={<RootRedirect />} />
 
@@ -132,6 +146,14 @@ function App() {
             }
           />
           <Route
+            path="/report/foreign-matter"
+            element={
+              <ProtectedRoute>
+                <ReportForeignMatter />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/report/delivery"
             element={
               <ProtectedRoute>
@@ -151,6 +173,7 @@ function App() {
           {/* ✅ Public Route - Register */}
           <Route path="/register" element={<UserRegistration />} />
         </Routes>
+        </Suspense>
       </div>
       </LIFFAuthGuard>
     </Router>

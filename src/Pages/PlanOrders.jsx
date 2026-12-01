@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import BottomNavigation from '../Components/BottomNavigation';
+import LoadingLeaf from '../Components/LoadingLeaf';
 import LIFFAuthGuard from '../Components/LIFFAuthGuard';
 import AppHeader from '../Components/AppHeader';
 import PlanOrderDetail from './PlanOrderDetail';
@@ -10,7 +10,6 @@ import axios from "axios";
 import { useLIFF } from '../hooks/useLIFF';
 
 const PlanOrders = () => {
-  const navigate = useNavigate();
   const { userProfile } = useLIFF();
   const [orders, setOrders] = useState([]);
   const [filteredOrders, setFilteredOrders] = useState([]);
@@ -20,11 +19,9 @@ const PlanOrders = () => {
   const [dateRange, setDateRange] = useState({ start: '', end: '' });
   const [selectedVegetableType, setSelectedVegetableType] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('ทั้งหมด'); // เพิ่ม state สำหรับกรองสถานะ
-  const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showOrderDetail, setShowOrderDetail] = useState(false);
   const [farmQuantityInput, setfarmQuantityInput] = useState('');
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
   const apiUrl = import.meta.env.VITE_SHEET_FARM_API_KEY; 
 
   // Helper function to normalize status string
@@ -199,9 +196,7 @@ const PlanOrders = () => {
   const clearFilters = () => {
     setDateRange({ start: '', end: '' });
     setSelectedVegetableType('');
-    setSelectedStatus(''); // เพิ่มการล้าง selectedStatus
-    setShowDatePicker(false);
-    setShowMobileFilters(false); // Hide mobile filters after clearing
+    setSelectedStatus('ทั้งหมด'); // เพิ่มการล้าง selectedStatus
   };
 
   // Handle status filter - ฟังก์ชันสำหรับจัดการการกรองสถานะ
@@ -302,9 +297,7 @@ const PlanOrders = () => {
           }}
         >
           <div className="text-center bg-white rounded-3 shadow-lg p-4" style={{ minWidth: '200px' }}>
-            <div className="spinner-border text-primary mb-3" role="status" style={{ width: '3rem', height: '3rem' }}>
-              <span className="visually-hidden">กำลังโหลด...</span>
-            </div>
+            <LoadingLeaf className="mb-3" size={56} />
             <div className="text-muted fw-medium">กำลังโหลดข้อมูล...</div>
           </div>
         </div>

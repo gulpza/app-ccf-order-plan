@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import 'bootstrap/dist/css/bootstrap.min.css';
 import moment from 'moment';
 import { formatDateShort, formatDateForInput, convertBuddhistToGregorian } from '../utils/dateUtils';
 import BottomNavigation from '../Components/BottomNavigation';
+import LoadingLeaf from '../Components/LoadingLeaf';
 import AppHeader from '../Components/AppHeader';
 import axios from "axios";
 
@@ -148,9 +148,7 @@ function ReportDelivery() {
           }}
         >
           <div className="text-center bg-white rounded-3 shadow-lg p-4" style={{ minWidth: '200px' }}>
-            <div className="spinner-border text-primary mb-3" role="status" style={{ width: '3rem', height: '3rem' }}>
-              <span className="visually-hidden">กำลังโหลด...</span>
-            </div>
+            <LoadingLeaf className="mb-3" size={56} />
             <div className="text-muted fw-medium">กำลังโหลดข้อมูล...</div>
           </div>
         </div>

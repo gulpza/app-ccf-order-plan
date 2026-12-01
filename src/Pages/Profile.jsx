@@ -3,18 +3,53 @@ import { useNavigate } from 'react-router-dom';
 import { useLIFF } from '../hooks/useLIFF';
 import BottomNavigation from '../Components/BottomNavigation';
 
+const THEME = {
+  dark: '#2d5a3d',
+  light: '#6cb866',
+  soft: '#eef7ec',
+  border: '#d6ebd3'
+};
+
+const formatDate = (value) => {
+  if (!value) return '-';
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return String(value);
+  return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+// แถวข้อมูล 1 รายการ: ไอคอนวงกลม + หัวข้อ + ค่า
+const InfoRow = ({ icon, color = THEME.dark, label, value, small, last }) => (
+  <div
+    className="d-flex align-items-center py-3"
+    style={{ borderBottom: last ? 'none' : `1px solid ${THEME.soft}` }}
+  >
+    <div
+      className="d-flex align-items-center justify-content-center flex-shrink-0 me-3"
+      style={{
+        width: 40,
+        height: 40,
+        borderRadius: '50%',
+        backgroundColor: `${color}1a`,
+        color
+      }}
+    >
+      <i className={`fas ${icon}`}></i>
+    </div>
+    <div className="flex-grow-1" style={{ minWidth: 0 }}>
+      <div className="text-muted" style={{ fontSize: '0.9rem' }}>{label}</div>
+      <div
+        className="fw-semibold text-break"
+        style={{ fontSize: small ? '0.85rem' : '1.15rem', color: '#212529' }}
+      >
+        {value || '-'}
+      </div>
+    </div>
+  </div>
+);
+
 const Profile = () => {
   const navigate = useNavigate();
-  useEffect(() => {
-  }, []);
-
-  const [activeTab, setActiveTab] = useState('personal');
-  const apiUrl = import.meta.env.VITE_SHEET_FARM_API_KEY; 
-  // LINE LIFF Integration
-  const { 
-    isReady: liffReady, 
-    userProfile,
-  } = useLIFF();
+  const { userProfile } = useLIFF();
 
   const [userData, setUserData] = useState({
     name: '',
@@ -35,7 +70,6 @@ const Profile = () => {
   });
   const [error, setError] = useState(null);
 
-  // Status mapping function
   const getStatusLabel = (status) => {
     const statusMap = {
       'active': 'ปกติ',
@@ -45,25 +79,23 @@ const Profile = () => {
     return statusMap[status] || status;
   };
 
-  // Status color mapping function
   const getStatusColor = (status) => {
     const colorMap = {
-      'active': '#28a745',      // green
-      'inactive': '#dc3545',    // red
-      'wait-approve': '#ffc107' // yellow
+      'active': '#28a745',
+      'inactive': '#dc3545',
+      'wait-approve': '#ffc107'
     };
-    return colorMap[status] || '#6c757d'; // default gray
+    return colorMap[status] || '#6c757d';
   };
 
-  // Load user data from localStorage
   useEffect(() => {
     const loadProfileFromLocalStorage = () => {
       try {
         const profileData = localStorage.getItem('profile');
-        
+
         if (profileData) {
           const parsedProfile = JSON.parse(profileData);
-          
+
           setUserData(prevData => ({
             ...prevData,
             name: parsedProfile.Name || '',
@@ -93,7 +125,6 @@ const Profile = () => {
     loadProfileFromLocalStorage();
   }, []);
 
-  // Error state
   if (error) {
     return (
       <div className="container-fluid px-2 px-md-3 py-3">
@@ -101,10 +132,7 @@ const Profile = () => {
           <h4 className="alert-heading">เกิดข้อผิดพลาด</h4>
           <p>{error}</p>
           <hr />
-          <button 
-            className="btn btn-outline-danger" 
-            onClick={() => navigate('/register')}
-          >
+          <button className="btn btn-outline-danger" onClick={() => navigate('/register')}>
             ไปหน้าลงทะเบียน
           </button>
         </div>
@@ -112,166 +140,168 @@ const Profile = () => {
     );
   }
 
+  const statusColor = getStatusColor(userData.status);
+
   return (
-      <div className="container-fluid px-2 px-md-3 py-3 position-relative">
-      
-      {/* Profile Card */}
-      <div className="row mb-4">
-        <div className="col-12">
-          <div className="card border-2 shadow-sm" style={{
-            borderColor: '#a8d5a3',
-            borderRadius: '12px'
-          }}>
-            <div className="card-body p-3 p-md-4">
-              {/* Profile Header */}
-              <div className="row align-items-center mb-4">
-                <div className="col-auto">
-                  <div className="rounded-circle d-flex align-items-center justify-content-center"
-                    style={{
-                      width: '80px',
-                      height: '80px',
-                      background: 'linear-gradient(135deg, #2d5a3d, #6cb866)',
-                      color: 'white'
-                    }}>
-                    {userProfile?.pictureUrl ? (
-                      <img 
-                        src={userProfile.pictureUrl} 
-                        alt="LINE Profile" 
-                        className="rounded-circle w-100 h-100"
-                        style={{ objectFit: 'cover' }}
-                      />
-                    ) : (
-                      <i className="fas fa-user fa-2x"></i>
-                    )}
-                  </div>
-                </div>
-                <div className="col">
-                  <div className="d-flex align-items-center mb-2">
-                    <h5 className="mb-0 fw-bold me-2" style={{ color: '#2d5a3d' }}>
-                      ฟาร์ม: {userData?.farmName}
-                    </h5>
-                  </div>
-                  <p className="text-muted mb-1">
-                    <i className="fas fa-calendar-alt me-1"></i>
-                    สถานะ: 
-                    <span 
-                      className="badge ms-1 px-2 py-1" 
-                      style={{ 
-                        backgroundColor: getStatusColor(userData.status),
-                        color: 'white',
-                        fontSize: '0.75rem'
-                      }}
-                    >
-                      {getStatusLabel(userData.status)}
-                    </span>
-                  </p>
-                  <div className="d-flex align-items-center">
-                    <i className="fas fa-star me-1" style={{ color: '#ffc107' }}></i>
-                     {userData.rating}
-                  </div>
+    <div style={{ backgroundColor: '#f6f9f5', minHeight: '100vh', paddingBottom: '90px' }}>
+      {/* Hero banner */}
+      <div
+        style={{
+          background: `linear-gradient(135deg, ${THEME.dark}, ${THEME.light})`,
+          height: 130,
+          borderBottomLeftRadius: 28,
+          borderBottomRightRadius: 28
+        }}
+      />
+
+      <div className="container-fluid px-3" style={{ marginTop: -70, maxWidth: 720 }}>
+        {/* Identity card */}
+        <div
+          className="card border-0 text-center mb-3"
+          style={{ borderRadius: 20, boxShadow: '0 6px 20px rgba(45,90,61,0.15)' }}
+        >
+          <div className="card-body pt-0 pb-4 px-3">
+            <div
+              className="rounded-circle mx-auto d-flex align-items-center justify-content-center overflow-hidden"
+              style={{
+                width: 96,
+                height: 96,
+                marginTop: -48,
+                border: '4px solid #fff',
+                background: `linear-gradient(135deg, ${THEME.dark}, ${THEME.light})`,
+                color: '#fff',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+              }}
+            >
+              {userProfile?.pictureUrl ? (
+                <img
+                  src={userProfile.pictureUrl}
+                  alt="LINE Profile"
+                  className="w-100 h-100"
+                  style={{ objectFit: 'cover' }}
+                />
+              ) : (
+                <i className="fas fa-user fa-2x"></i>
+              )}
+            </div>
+
+            <h5 className="fw-bold fs-4 mt-3 mb-1" style={{ color: THEME.dark }}>
+              <i className="fas fa-seedling me-2"></i>
+              {userData.farmName || '-'}
+            </h5>
+            <div className="text-muted mb-3" style={{ fontSize: '1.1rem' }}>
+              {userData.name}
+            </div>
+
+            <div className="d-flex justify-content-center align-items-center gap-2 flex-wrap">
+              <span
+                className="badge rounded-pill px-3 py-2"
+                style={{
+                  backgroundColor: `${statusColor}22`,
+                  color: statusColor === '#ffc107' ? '#9a7400' : statusColor,
+                  border: `1px solid ${statusColor}55`,
+                  fontSize: '0.95rem'
+                }}
+              >
+                <i className="fas fa-circle me-1" style={{ fontSize: '0.5rem', verticalAlign: 'middle' }}></i>
+                {getStatusLabel(userData.status) || '-'}
+              </span>
+              <span
+                className="badge rounded-pill px-3 py-2"
+                style={{ backgroundColor: '#fff8e1', color: '#9a7400', border: '1px solid #ffe08a', fontSize: '0.95rem' }}
+              >
+                <i className="fas fa-star me-1" style={{ color: '#ffc107' }}></i>
+                {userData.rating || '-'}
+              </span>
+            </div>
+
+            {/* Quick stats */}
+            <div
+              className="row g-0 mt-4 text-center"
+              style={{ backgroundColor: THEME.soft, borderRadius: 14 }}
+            >
+              <div className="col-4 py-2" style={{ borderRight: `1px solid ${THEME.border}` }}>
+                <div className="text-muted" style={{ fontSize: '0.8rem' }}>รหัสฟาร์ม</div>
+                <div className="fw-bold" style={{ color: THEME.dark, fontSize: '1.05rem' }}>
+                  {userData.farmCode || '-'}
                 </div>
               </div>
-
-              {/* Tab Navigation */}
-              <ul className="nav nav-pills nav-fill mb-3" id="profileTabs">
-                <li className="nav-item">
-                  <button 
-                    className={`nav-link ${activeTab === 'personal' ? 'active' : ''}`}
-                    onClick={() => setActiveTab('personal')}
-                    style={{
-                      backgroundColor: activeTab === 'personal' ? '#2d5a3d' : 'transparent',
-                      color: activeTab === 'personal' ? 'white' : '#2d5a3d',
-                      borderRadius: '8px'
-                    }}
-                  >
-                    <i className="fas fa-info-circle me-1"></i>
-                    ข้อมูลส่วนตัว
-                  </button>
-                </li>
-              </ul>
-
-              {/* Tab Content */}
-              <div className="tab-content">
-                {activeTab === 'personal' && (
-                  <div className="tab-pane active">
-                    {/* LINE Profile Section */}
-                    <div className="mb-4">
-                      <h6 className="fw-bold mb-3" style={{ color: '#2d5a3d' }}>
-                         <i className="fas fa-seedling me-2"></i>
-                        Profile
-                      </h6>
-                      <div className="row g-3">
-                        <div className="col-12 col-md-6">
-                          <div className="d-flex align-items-center p-3 bg-light rounded">
-                            <i className="fas fa-user text-primary me-3"></i>
-                            <div>
-                              <div className="small text-muted">ชื่อ</div>
-                              <div className="fw-bold">{userData.name}</div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="row g-3">
-                        <div className="col-12 col-md-6">
-                          <div className="d-flex align-items-center p-3 bg-light rounded">
-                            <i className="fas fa-phone text-primary me-3"></i>
-                            <div>
-                              <div className="small text-muted">เบอร์โทรศัพท์</div>
-                              <div className="fw-bold">{userData.phone}</div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-12">
-                          <div className="d-flex align-items-center p-3 bg-light rounded">
-                            <i className="fas fa-map-marker-alt text-danger me-3"></i>
-                            <div>
-                              <div className="small text-muted">ที่อยู่</div>
-                              <div className="fw-bold">{userData.address}</div>
-                            </div>
-                          </div>
-                        </div>
-                             <div className="col-12 col-md-6">
-                          <div className="d-flex align-items-center p-3 bg-light rounded">
-                            <i className="fas fa-id-card text-info me-3"></i>
-                            <div>
-                              <div className="small text-muted">LINE User ID</div>
-                              <div className="fw-bold text-break" style={{ fontSize: '0.6rem' }}> {userData?.lineId || 'ไม่พบข้อมูล'}</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      </div>
-                    </div>
-
-                  </div>
-                )}
-
+              <div className="col-4 py-2" style={{ borderRight: `1px solid ${THEME.border}` }}>
+                <div className="text-muted" style={{ fontSize: '0.8rem' }}>ประเภท</div>
+                <div className="fw-bold" style={{ color: THEME.dark, fontSize: '1.05rem' }}>
+                  {userData.userType || '-'}
+                </div>
+              </div>
+              <div className="col-4 py-2">
+                <div className="text-muted" style={{ fontSize: '0.8rem' }}>สมาชิกตั้งแต่</div>
+                <div className="fw-bold" style={{ color: THEME.dark, fontSize: '1.05rem' }}>
+                  {formatDate(userData.joinDate)}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* ✅ App Version */}
-      <div className="row mb-5 pb-3">
-        <div className="col-12">
-          <div className="text-center py-3">
-            <div className="d-flex align-items-center justify-content-center mb-2">
-              <i className="fas fa-leaf me-2" style={{ color: '#2d5a3d', fontSize: '1.2rem' }}></i>
-              <span className="fw-bold" style={{ color: '#2d5a3d' }}>CCF ฟาร์มแพลน</span>
-            </div>
-            <div className="text-muted small">
-              <i className="fas fa-code-branch me-1"></i>
-              Version 1.1.0
-            </div>
-            <div className="text-muted small mt-1">
-              © 2025 CCF. All rights reserved.
+        {/* Personal info card */}
+        <div
+          className="card border-0 mb-3"
+          style={{ borderRadius: 20, boxShadow: '0 2px 10px rgba(0,0,0,0.06)' }}
+        >
+          <div className="card-body px-3 py-3">
+            <h6 className="fw-bold mb-1" style={{ color: THEME.dark }}>
+              <i className="fas fa-address-card me-2"></i>
+              ข้อมูลส่วนตัว
+            </h6>
+
+            <InfoRow icon="fa-user" color="#0d6efd" label="ชื่อ" value={userData.name} />
+            <InfoRow
+              icon="fa-phone"
+              color="#198754"
+              label="เบอร์โทรศัพท์"
+              value={
+                userData.phone ? (
+                  <a href={`tel:${userData.phone}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                    {userData.phone}
+                  </a>
+                ) : '-'
+              }
+            />
+            <InfoRow icon="fa-map-marker-alt" color="#dc3545" label="ที่อยู่" value={userData.address} />
+
+            {/* LINE ID with copy */}
+            <div className="d-flex align-items-center py-3">
+              <div
+                className="d-flex align-items-center justify-content-center flex-shrink-0 me-3"
+                style={{ width: 40, height: 40, borderRadius: '50%', backgroundColor: '#06c7551a', color: '#06c755' }}
+              >
+                <i className="fab fa-line fa-lg"></i>
+              </div>
+              <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                <div className="text-muted" style={{ fontSize: '0.9rem' }}>LINE User ID</div>
+                <div className="fw-semibold text-break" style={{ fontSize: '0.85rem' }}>
+                  {userData.lineId || 'ไม่พบข้อมูล'}
+                </div>
+              </div>
             </div>
           </div>
+        </div>
+
+        {/* Footer */}
+        <div className="text-center py-3">
+          <div className="d-flex align-items-center justify-content-center mb-1">
+            <i className="fas fa-leaf me-2" style={{ color: THEME.dark }}></i>
+            <span className="fw-bold" style={{ color: THEME.dark }}>CCF ฟาร์มแพลน</span>
+          </div>
+          <div className="text-muted small">
+            <i className="fas fa-code-branch me-1"></i>
+            Version 1.2.0
+          </div>
+          <div className="text-muted small mt-1">© 2026 CCF. All rights reserved.</div>
         </div>
       </div>
 
       <BottomNavigation activeTab="profile" />
-      </div>
+    </div>
   );
 };
 

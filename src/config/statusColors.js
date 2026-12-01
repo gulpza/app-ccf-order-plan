@@ -36,11 +36,6 @@ export const getHeaderBackgroundColor = (status) => {
   return STATUS_COLORS[status] || '#e4f4e2ff';
 };
 
-// Get status color (alias for backward compatibility)
-export const getStatusColor = (status) => {
-  return STATUS_COLORS[status] || '#e4f4e2ff';
-};
-
 // Get gradient background for mobile summary cards
 export const getGradientBackground = (status, isSelected) => {
   const color = STATUS_COLORS[status] || STATUS_COLORS['ทั้งหมด'];

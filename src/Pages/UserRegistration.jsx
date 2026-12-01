@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AppHeader from '../Components/AppHeader';
 import axios from 'axios';
 import { useLIFF } from '../hooks/useLIFF';
 
@@ -8,7 +7,6 @@ const UserRegistration = ({  }) => {
 
     // LINE LIFF Integration
     const { 
-      isReady: liffReady,
       userProfile
     } = useLIFF();
   

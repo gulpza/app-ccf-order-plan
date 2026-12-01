@@ -39,21 +39,6 @@ export const formatDateForInput = (dateString) => {
   return `${year}-${month}-${day}`;
 };
 
-// Convert date to Buddhist era format with Thai month names for display
-export const formatDateForInputThai = (dateString) => {
-  const date = new Date(dateString);
-  const day = date.getDate().toString().padStart(2, '0');
-  const month = date.getMonth();
-  const year = date.getFullYear() + 543; // Convert to Buddhist era
-  
-  const monthNamesFull = [
-    'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-    'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
-  ];
-  
-  return `${day} ${monthNamesFull[month]} ${year}`;
-};
-
 // Convert Buddhist era date back to Gregorian for processing
 export const convertBuddhistToGregorian = (buddhistDateString) => {
   if (!buddhistDateString) return '';
