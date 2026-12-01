@@ -21,7 +21,7 @@ const BottomNavigation = ({ activeTab = 'plan' }) => {
       {/* Bottom Navigation Footer */}
       <div className="fixed-bottom bg-white border-top shadow-sm">
         <div className="container-fluid">
-          <div className="row text-center py-2">
+          <div className="row text-center py-2 gx-0">
             <div className="col-3">
               <button 
                 className="btn btn-link text-decoration-none px-0 py-2 w-100" 

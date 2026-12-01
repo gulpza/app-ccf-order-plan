@@ -27,4 +27,10 @@ Other env vars: `VITE_LIFF_ID` (LINE LIFF app ID), `VITE_ENV` (`development` ena
 
 **Routing** (`App.jsx`, react-router v6 `BrowserRouter`): `/` → `/plan/orders`; also `/reports`, `/report/weight`, `/report/delivery`, `/report/foreign-matter`, `/profile`, public `/register`. Each page renders its own `AppHeader` and `BottomNavigation`.
 
+**Code splitting:** `PlanOrders` (the landing page) is imported eagerly; every other page is `React.lazy` in `App.jsx` behind a `Suspense` fallback. So any global dependency a page needs on first paint must be imported from `main.jsx`/`App.jsx`, not from a lazy page — e.g. Bootstrap's CSS is imported once in `main.jsx` (importing it only in a report page leaves the landing page unstyled until that page is visited).
+
+**Loading UI:** all full-screen and overlay loading states (LIFF init in `LIFFAuthGuard`, profile check in `ProtectedRoute`, `PageLoading`, and each page's fetch overlay) use the shared `Components/LoadingLeaf.jsx` (animated basil-leaf SVG). Loading screens deliberately set no background colour so they match the app's default (same as `PlanOrders`). Small in-button spinners remain Bootstrap `spinner-border-sm`.
+
+**Page layout conventions:** the report pages (`ReportWeight`, `ReportForeignMatter`) and `Profile` share a look — Bootstrap cards with `borderRadius` 14–20px, light shadow, brand green `#2d5a3d`, content capped at `maxWidth: 720`, and `paddingBottom: 90px` so the fixed `BottomNavigation` doesn't cover content. Report results stay as tables (not card lists), with the row count shown as a badge in the table's card header.
+
 **Order status** is a Thai-string enum (`รอส่ง`, `ส่งแล้ว`, `รับแล้ว`, `ยกเลิก`, plus `ทั้งหมด` as a filter value). Colors for each status live in `config/statusColors.js`; filtering logic is in `Pages/PlanOrders.jsx`. Date formatting helpers are in `utils/dateUtils.js`.
