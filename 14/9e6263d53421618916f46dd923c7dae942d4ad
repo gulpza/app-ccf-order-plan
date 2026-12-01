@@ -1,0 +1,26 @@
+src/App.jsx
+  s_0fcfd37712a44b::t_35d442d42b5139 20,79
+src/Components/LIFFAuthGuard.jsx
+  s_0fcfd37712a44b::t_5eb281f4e6accc 16,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "149e6263d53421618916f46dd923c7dae942d4ad",
+  "prompts": {},
+  "humans": {
+    "h_6ecd1164446f64": {
+      "author": "thanes wanaprasertsak <thanes.wan@axonstech.com>"
+    }
+  },
+  "sessions": {
+    "s_0fcfd37712a44b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b12d6e03-45d3-4904-951a-7847f5b614f0",
+        "model": "unknown"
+      },
+      "human_author": "thanes wanaprasertsak <thanes.wan@axonstech.com>"
+    }
+  }
+}
