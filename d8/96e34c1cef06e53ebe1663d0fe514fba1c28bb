@@ -1,0 +1,58 @@
+src/Pages/ReportForeignMatter.jsx
+  h_6ecd1164446f64 1-51,53-213
+  h_6ecd1164446f64 52,214-278
+src/Pages/ReportWeight.jsx
+  h_6ecd1164446f64 66-69,75,230
+  h_6ecd1164446f64 1,5,29,51,70-74,76,82,147,150-160,163,165-168,171-174,183-184,194-211,216-229,231-233,235-241,243-287,291,293,297
+src/Components/BottomNavigation.jsx
+  h_6ecd1164446f64 25,27,34,37,39,46,51-64,67,74,80,82
+CLAUDE.md
+  s_4761570cfe3bdc::t_06bae2b95743d9 15,17,19-20,22,28
+src/Components/AppHeader.jsx
+  s_cbdff2e07d013e::t_52d5c77a0dfeee 24
+package-lock.json
+  h_6ecd1164446f64 50,167,231,240,272,375,1835,2116-2117,2123,2213,2527,2556,2570,2578-2579,2660-2661,3024,3760,3839,3965,4511,4687,4725-4726,4731-4732,4878,4946-4947,5053,5388,5400,5424
+src/App.jsx
+  h_6ecd1164446f64 2,7,10-26,81,119,148-155,176
+src/Components/LIFFAuthGuard.jsx
+  h_6ecd1164446f64 2,18,52
+src/Components/LoadingLeaf.jsx
+  h_6ecd1164446f64 1-46
+src/Pages/PlanOrders.jsx
+  h_6ecd1164446f64 3,199,300
+src/Pages/Profile.jsx
+  h_6ecd1164446f64 6-49,52,84-86,88,95,98,135,143-144,146-226,228-232,235-243,245-254,256-269,271-283,289-293,295-299,304
+src/Pages/ReportDelivery.jsx
+  h_6ecd1164446f64 5,151
+src/main.jsx
+  h_6ecd1164446f64 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d896e34c1cef06e53ebe1663d0fe514fba1c28bb",
+  "prompts": {},
+  "humans": {
+    "h_6ecd1164446f64": {
+      "author": "thanes wanaprasertsak <thanes.wan@axonstech.com>"
+    }
+  },
+  "sessions": {
+    "s_4761570cfe3bdc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5178efa4-e179-4684-8253-33993ab7b3d8",
+        "model": "unknown"
+      },
+      "human_author": "thanes wanaprasertsak <thanes.wan@axonstech.com>"
+    },
+    "s_cbdff2e07d013e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dd3c0b3e-fc9f-4fc7-931f-f958ab870a48",
+        "model": "unknown"
+      },
+      "human_author": "thanes wanaprasertsak <thanes.wan@axonstech.com>"
+    }
+  }
+}
